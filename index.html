@@ -1,1 +1,74 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual"><meta name="theme-color" content="#000000"><meta name="robots" content="noindex, nofollow"><meta name="description" content="Search the world's information, including webpages, images, videos and more. Google has many special features to help you find exactly what you're looking for."><link rel="icon" type="image/x-icon" href="tab-icons/google.ico"><link rel="stylesheet" href="boot.css?build=1cfa37ea6aa8b876"><script src="static-paths.js?build=8153729344702411"></script><script src="classic.js?build=031fcfee5387f8a1"></script><script src="theme.js?build=17ab4bbbd324d427"></script><script src="analytics.js?build=5046d9a9fdabe2df"></script><title>Google</title></head><body><div id="boot" class="ivy-loading" role="status"><span class="ivy-loading-label">loading<span class="ivy-loading-dots" aria-hidden="true">...</span></span><div class="ivy-loading-track"><span></span></div></div><div id="root"></div><link rel="stylesheet" href="app.css?build=455aa44ecfaee52c"><script defer="defer" src="assets/app.js?build=4a155c200f2bb302"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Simple Browser</title>
+  <style>
+    :root { color-scheme: dark; font: 15px/1.45 system-ui, sans-serif; background: #101218; color: #eef0f6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+    header { display: flex; align-items: center; gap: 10px; padding: 12px; background: #191c25; border-bottom: 1px solid #2b2f3b; }
+    button, input { font: inherit; color: inherit; }
+    button { width: 40px; height: 40px; border: 1px solid #343947; border-radius: 9px; background: #242834; cursor: pointer; }
+    button:hover { background: #303544; }
+    form { flex: 1; display: flex; gap: 8px; min-width: 0; }
+    input { flex: 1; min-width: 0; height: 40px; padding: 0 13px; border: 1px solid #343947; border-radius: 9px; background: #101218; outline: none; }
+    input:focus { border-color: #8a7cff; }
+    form button { width: auto; padding: 0 16px; background: #7162e8; border-color: #7162e8; }
+    main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .hint { margin: 0; padding: 8px 14px; color: #a7adbc; font-size: 13px; background: #141720; }
+    iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: white; }
+    @media (max-width: 520px) { header { gap: 6px; padding: 8px; } button { width: 36px; height: 38px; } form { gap: 6px; } form button { padding: 0 11px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="back" type="button" title="Back" aria-label="Back">←</button>
+    <button id="forward" type="button" title="Forward" aria-label="Forward">→</button>
+    <button id="reload" type="button" title="Reload" aria-label="Reload">↻</button>
+    <form id="address-form">
+      <input id="address" type="text" inputmode="url" placeholder="Enter a website address" aria-label="Website address" autocomplete="url" required>
+      <button type="submit">Go</button>
+    </form>
+  </header>
+  <main>
+    <p class="hint">This is a simple embedded browser. Some websites block embedding; use “Open in new tab” if a page won't load.</p>
+    <iframe id="page" title="Web page" src="about:blank" referrerpolicy="no-referrer"></iframe>
+  </main>
+  <script>
+    const frame = document.getElementById('page');
+    const address = document.getElementById('address');
+
+    function navigate(value) {
+      let url;
+      try {
+        url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+      } catch {
+        address.setCustomValidity('Enter a valid website address.');
+        address.reportValidity();
+        return;
+      }
+      if (!['http:', 'https:'].includes(url.protocol)) return;
+      address.setCustomValidity('');
+      address.value = url.href;
+      frame.src = url.href;
+    }
+
+    document.getElementById('address-form').addEventListener('submit', event => {
+      event.preventDefault();
+      navigate(address.value.trim());
+    });
+    document.getElementById('back').addEventListener('click', () => {
+      try { frame.contentWindow.history.back(); } catch { /* Cross-origin navigation may prevent access. */ }
+    });
+    document.getElementById('forward').addEventListener('click', () => {
+      try { frame.contentWindow.history.forward(); } catch { /* Cross-origin navigation may prevent access. */ }
+    });
+    document.getElementById('reload').addEventListener('click', () => {
+      try { frame.contentWindow.location.reload(); } catch { frame.src = frame.src; }
+    });
+  </script>
+</body>
+</html>
